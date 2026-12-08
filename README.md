@@ -20,7 +20,7 @@
 * **Zero Duplicate Alerts:** Uses Redis sets to ensure donors notified in a smaller radius do not receive duplicate emails when the radius expands.
 * **60-Day Donor Cooldown:** Automatically excludes donors who have donated blood within the last **2 months (60 days)** to protect donor health.
 
-### 📧 Actionable Emails & Live WebSocket Tracking
+###  Actionable Emails & Live WebSocket Tracking
 * **One-Click Email Response:** Emails include the requester's name, contact number, hospital/nearby location, and two direct action buttons:
   *  *"Yes, I am happy to donate"*
   *  *"Sorry, I am unavailable"*
