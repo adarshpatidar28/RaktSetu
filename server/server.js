@@ -1,19 +1,44 @@
 import express from 'express';
+import http from 'http';
+import { Server } from 'socket.io';
 import dotenv from 'dotenv';
 import cors from 'cors';
 import connectDB from './config/db.js';
 import redis from './config/redis.js';
-import User from './models/User.js';
-import BloodRequest from './models/BloodRequest.js';
-import PastDonor from './models/PastDonor.js';
+import authRoutes from './routes/authRoutes.js';
+import requestRoutes from './routes/requestRoutes.js';
 
 dotenv.config();
 
 const app = express();
+const server = http.createServer(app);
+
+// Setup Socket.io for Real-Time Request Tracking
+const io = new Server(server, {
+  cors: {
+    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    methods: ['GET', 'POST'],
+  },
+});
+
+// Make io accessible inside controllers via req.app.get('io')
+app.set('io', io);
+
+io.on('connection', (socket) => {
+  // Frontend joins a room named after the bloodRequestId to receive live updates
+  socket.on('joinRequestRoom', (requestId) => {
+    socket.join(requestId);
+  });
+});
+
 app.use(cors());
 app.use(express.json());
 
 connectDB();
+
+// Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/requests', requestRoutes);
 
 app.get('/api/health', async (req, res) => {
   try {
@@ -22,9 +47,8 @@ app.get('/api/health', async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'RaktSetu Backend is Live!',
+      message: 'RaktSetu Backend + WebSockets Live!',
       redisTest: cachedMessage,
-      modelsLoaded: [User.modelName, BloodRequest.modelName, PastDonor.modelName],
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -32,6 +56,7 @@ app.get('/api/health', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
+server.listen(PORT, () => {
+  console.log(`🚀 Server + WebSockets running on http://localhost:${PORT}`);
 });
+

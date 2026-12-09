@@ -6,7 +6,7 @@ dotenv.config();
 const redisUrl = process.env.REDIS_URL;
 
 if (!redisUrl) {
-  console.error('❌ Missing REDIS_URL in .env file');
+  console.error('Missing REDIS_URL in .env file');
   process.exit(1);
 }
 
@@ -26,7 +26,7 @@ let isFirstConnect = true;
 
 redis.on('connect', () => {
   if (isFirstConnect) {
-    console.log('✅ Cloud Redis Connected Successfully');
+    console.log('Redis Connected Successfully');
     isFirstConnect = false;
   }
 });
@@ -34,7 +34,7 @@ redis.on('connect', () => {
 redis.on('error', (err) => {
   // Ignore harmless idle resets from Upstash cloud proxy
   if (!err.message.includes('ECONNRESET')) {
-    console.error('❌ Redis Error:', err.message);
+    console.error('Redis Error:', err.message);
   }
 });
 
