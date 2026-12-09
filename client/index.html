@@ -1,0 +1,58 @@
+<!doctype html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RaktSetu — Real-Time Blood Donor Finder</title>
+    <script>
+      (function () {
+        const canvas = document.createElement('canvas');
+        canvas.width = 64;
+        canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+
+        // White circle background with crimson border
+        ctx.beginPath();
+        ctx.arc(32, 32, 29, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#DC2626';
+        ctx.stroke();
+
+        // Red blood drop shape
+        ctx.beginPath();
+        ctx.moveTo(32, 11);
+        ctx.bezierCurveTo(32, 11, 17, 29, 17, 39);
+        ctx.arc(32, 39, 15, Math.PI, 0, true);
+        ctx.bezierCurveTo(47, 29, 32, 11, 32, 11);
+        ctx.fillStyle = '#DC2626';
+        ctx.fill();
+
+        // White medical cross inside blood drop
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(32, 31);
+        ctx.lineTo(32, 45);
+        ctx.moveTo(25, 38);
+        ctx.lineTo(39, 38);
+        ctx.stroke();
+
+        const link = document.createElement('link');
+        link.rel = 'icon';
+        link.type = 'image/png';
+        link.href = canvas.toDataURL('image/png');
+        document.head.appendChild(link);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+
+

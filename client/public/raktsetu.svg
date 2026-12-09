@@ -1,0 +1,14 @@
+<svg xmlns="http://w3.org" viewBox="0 0 200 200" fill="none">
+  <circle cx="100" cy="100" r="92" fill="#FFFFFF" stroke="#DC2626" stroke-width="10" />
+  <path
+    d="M100 35C100 35 55 88 55 120C55 144.853 75.1472 165 100 165C124.853 165 145 144.853 145 120C145 88 100 35 100 35Z"
+    fill="#DC2626"
+  />
+  <path
+    d="M100 95V135M80 115H120"
+    stroke="#FFFFFF"
+    stroke-width="12"
+    stroke-linecap="round"
+  />
+</svg>
+
