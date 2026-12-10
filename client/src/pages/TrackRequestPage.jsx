@@ -34,7 +34,8 @@ export default function TrackRequestPage({ initialRequestId }) {
   useEffect(() => {
     if (!requestId) return;
 
-    const socket = io('http://localhost:5000');
+    const socket = io(import.meta.env.VITE_API_URL || 'http://localhost:5000');
+
     socket.emit('joinRequestRoom', requestId);
 
     socket.on('requestStatusUpdated', (updatedReq) => {
