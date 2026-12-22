@@ -7,7 +7,6 @@ export const findAndNotifyDonors = async (requestId, io) => {
   const bloodRequest = await BloodRequest.findById(requestId).populate('requester', 'name mobile');
   if (!bloodRequest) return;
 
-  // Update status to "Searching Donors" and notify requester via WebSocket
   bloodRequest.status = 'Searching Donors';
   await bloodRequest.save();
   if (io) {
@@ -18,31 +17,27 @@ export const findAndNotifyDonors = async (requestId, io) => {
   const targetDonorCount = 10;
   const maxRadiusKm = 10;
 
-  // Calculate the cutoff date for 120-day cooldown
   const cooldownCutoffDate = new Date(Date.now() - 120 * 24 * 60 * 60 * 1000);
 
   let totalNotified = 0;
 
-  // Loop radius: 1km, 2km, 3km ... up to 10km max
   for (let radiusKm = 1; radiusKm <= maxRadiusKm; radiusKm++) {
     if (totalNotified >= targetDonorCount) break;
 
     bloodRequest.currentSearchRadiusKm = radiusKm;
     await bloodRequest.save();
 
-    // Get list of donor IDs already emailed in smaller radiuses from Redis
     const alreadyNotifiedIds = await redis.smembers(redisNotifiedKey);
 
-    // Find eligible donors within radiusKm (MongoDB $maxDistance takes meters)
     const nearbyDonors = await User.find({
       _id: {
-        $ne: bloodRequest.requester._id, // Exclude the person requesting blood
-        $nin: alreadyNotifiedIds,        // Exclude donors already notified in smaller radius
+        $ne: bloodRequest.requester._id, 
+        $nin: alreadyNotifiedIds,        
       },
       bloodGroup: bloodRequest.bloodGroup,
       $or: [
         { lastDonationDate: null },
-        { lastDonationDate: { $lte: cooldownCutoffDate } }, // 120-day cooldown check
+        { lastDonationDate: { $lte: cooldownCutoffDate } }, 
       ],
       location: {
         $near: {
@@ -50,24 +45,21 @@ export const findAndNotifyDonors = async (requestId, io) => {
             type: 'Point',
             coordinates: bloodRequest.location.coordinates,
           },
-          $maxDistance: radiusKm * 1000, // Convert km to meters
+          $maxDistance: radiusKm * 1000, 
         },
       },
     }).limit(targetDonorCount - totalNotified);
 
     for (const donor of nearbyDonors) {
-      // Mark donor as notified in Redis (expires in 24 hours)
       await redis.sadd(redisNotifiedKey, donor._id.toString());
       await redis.expire(redisNotifiedKey, 86400);
 
-      // Build clickable Yes / No links pointing to our backend
       const yesUrl = `${process.env.SERVER_URL}/api/requests/${requestId}/respond?donorId=${donor._id}&action=yes`;
       const noUrl = `${process.env.SERVER_URL}/api/requests/${requestId}/respond?donorId=${donor._id}&action=no`;
 
-      // Send actionable email to donor
       await sendEmail({
         to: donor.email,
-        subject: `🚨 Urgent ${bloodRequest.bloodGroup} Blood Needed Near ${bloodRequest.hospitalName} - RaktSetu`,
+        subject: ` Urgent ${bloodRequest.bloodGroup} Blood Needed Near ${bloodRequest.hospitalName} - RaktSetu`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 2px solid #dc2626; border-radius: 10px; overflow: hidden;">
             <div style="background-color: #dc2626; color: #ffffff; padding: 16px 24px;">
@@ -103,5 +95,5 @@ export const findAndNotifyDonors = async (requestId, io) => {
     }
   }
 
-  console.log(`📡 Request ${requestId}: Notified ${totalNotified} eligible donors up to ${bloodRequest.currentSearchRadiusKm} km.`);
+  console.log(` Request ${requestId}: Notified ${totalNotified} eligible donors up to ${bloodRequest.currentSearchRadiusKm} km.`);
 };

@@ -37,7 +37,7 @@ const userSchema = new mongoose.Schema(
         default: 'Point',
       },
       coordinates: {
-        type: [Number], // [longitude, latitude]
+        type: [Number], 
         default:[0, 0],
       },
       address: {
@@ -47,7 +47,7 @@ const userSchema = new mongoose.Schema(
     },
     lastDonationDate: {
       type: Date,
-      default: null, // Enforces your 120-day cooldown rule
+      default: null, 
     },
     role: {
       type: String,
@@ -58,10 +58,8 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Geospatial index for 1km - 10km radius donor search
 userSchema.index({ location: '2dsphere' });
 
-// Helper method: Checks if 120 days have passed since last donation
 userSchema.methods.isEligibleToDonate = function () {
   if (!this.lastDonationDate) return true;
   const cooldownMs = 120 * 24 * 60 * 60 * 1000;

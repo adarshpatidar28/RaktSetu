@@ -38,7 +38,6 @@ io.on('connection', (socket) => {
 app.use(cors());
 app.use(express.json());
 
-// Serve uploaded donor photos statically at http://localhost:5000/uploads/<filename>
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 connectDB();
@@ -67,5 +66,4 @@ const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
   console.log(`🚀 Server + WebSockets running on http://localhost:${PORT}`);
 });
-
 

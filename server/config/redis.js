@@ -15,9 +15,8 @@ const redis = new Redis(redisUrl, {
   maxRetriesPerRequest: 3,
   connectTimeout: 10000,
   commandTimeout: 5000,
-  keepAlive: 10000, // Keeps the network connection warm so Upstash drops it less often
+  keepAlive: 10000, 
   retryStrategy(times) {
-    // Exponential backoff: waits 200ms, 400ms, 800ms... up to 2 seconds max
     return Math.min(times * 200, 2000);
   },
 });
@@ -32,12 +31,10 @@ redis.on('connect', () => {
 });
 
 redis.on('error', (err) => {
-  // Ignore harmless idle resets from Upstash cloud proxy
   if (!err.message.includes('ECONNRESET')) {
     console.error('Redis Error:', err.message);
   }
 });
-
 export default redis;
 
 

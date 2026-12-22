@@ -8,7 +8,7 @@ const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 };
 
-// 1. REGISTER USER
+// Registration user
 export const registerUser = async (req, res) => {
   try {
     const { name, mobile, email, password, bloodGroup, longitude, latitude, address } = req.body;
@@ -22,11 +22,10 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ success: false, message: 'User with this email or mobile already exists' });
     }
 
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
+    const salt = await bcrypt.genSalt(10); // salt creates randon string of characters and gensalt tells that 2^kitne iterations.
+    const hashedPassword = await bcrypt.hash(password, salt); // combines hashed passwrod with salt
 
     const coordinates = longitude && latitude ? [Number(longitude), Number(latitude)] : [ 0, 0 ];
-
 
     const user = await User.create({
       name,
@@ -41,7 +40,6 @@ export const registerUser = async (req, res) => {
       },
     });
 
-    // Cache user's basic profile & coordinates in Redis for fast lookups
     await redis.set(
       `user:${user._id}`,
       JSON.stringify({ id: user._id, name: user.name, mobile: user.mobile, bloodGroup: user.bloodGroup, coordinates }),
@@ -67,7 +65,7 @@ export const registerUser = async (req, res) => {
   }
 };
 
-// 2. LOGIN USER
+//Login User
 export const loginUser = async (req, res) => {
   try {
     const { emailOrMobile, password } = req.body;
@@ -107,10 +105,10 @@ export const loginUser = async (req, res) => {
   }
 };
 
-// 3. FORGOT PASSWORD - SEND OTP (Via Email or Mobile)
+// Forgot Password
 export const sendForgotPasswordOtp = async (req, res) => {
   try {
-    const { channel, target } = req.body; // channel: 'email' or 'mobile', target: email address or phone number
+    const { channel, target } = req.body; 
 
     if (!channel || !target) {
       return res.status(400).json({ success: false, message: 'Please select Email or Mobile and enter the value' });
@@ -123,7 +121,6 @@ export const sendForgotPasswordOtp = async (req, res) => {
       return res.status(404).json({ success: false, message: `No account found with this ${channel}` });
     }
 
-    // Generate 6-digit OTP and store in Redis for 10 minutes (600 seconds)
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     await redis.set(`otp:${target.toLowerCase()}`, otp, 'EX', 600);
 
@@ -149,12 +146,12 @@ export const sendForgotPasswordOtp = async (req, res) => {
         message: `OTP sent successfully to your email (${user.email})`,
       });
     } else {
-      // For Mobile SMS: Ready to plug in Twilio/Fast2SMS; logs to console during local development
-      console.log(`📱 [SMS OTP Simulation] To ${user.mobile}: Your RaktSetu OTP is ${otp}`);
+      // Can use mobile setup but not used currently
+      console.log(`Mobile otp generating`);
 
       return res.status(200).json({
         success: true,
-        message: `OTP sent to mobile ${user.mobile} (Check backend terminal during local testing)`,
+        message: `otp sent to mobile)`,
       });
     }
   } catch (error) {
@@ -162,7 +159,7 @@ export const sendForgotPasswordOtp = async (req, res) => {
   }
 };
 
-// 4. VERIFY OTP & RESET PASSWORD
+// Password reset
 export const resetPasswordWithOtp = async (req, res) => {
   try {
     const { target, otp, newPassword } = req.body;
@@ -188,7 +185,6 @@ export const resetPasswordWithOtp = async (req, res) => {
     user.password = await bcrypt.hash(newPassword, salt);
     await user.save();
 
-    // Delete OTP from Redis so it cannot be reused
     await redis.del(`otp:${target.toLowerCase()}`);
 
     res.status(200).json({
