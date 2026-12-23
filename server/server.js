@@ -13,7 +13,6 @@ import adminRoutes from './routes/adminRoutes.js';
 
 dotenv.config();
 
-// Setup __dirname for ES Modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -42,7 +41,6 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 connectDB();
 
-// Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/requests', requestRoutes);
 app.use('/api/admin', adminRoutes);
@@ -64,6 +62,6 @@ app.get('/api/health', async (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
-  console.log(`🚀 Server + WebSockets running on http://localhost:${PORT}`);
+  console.log(` Server + WebSockets running on http://localhost:${PORT}`);
 });
 

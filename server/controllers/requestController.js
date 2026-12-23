@@ -2,7 +2,6 @@ import BloodRequest from '../models/BloodRequest.js';
 import User from '../models/User.js';
 import { findAndNotifyDonors } from '../services/donorMatcher.js';
 
-// 1. SUBMIT A BLOOD REQUEST
 export const createBloodRequest = async (req, res) => {
   try {
     const { bloodGroup, hospitalName, longitude, latitude, acknowledgmentAccepted } = req.body;
@@ -33,10 +32,8 @@ export const createBloodRequest = async (req, res) => {
       status: 'Request Submitted',
     });
 
-    // Get Socket.io instance attached to Express app
     const io = req.app.get('io');
 
-    // Run radius expansion & donor email notifications in the background
     findAndNotifyDonors(newRequest._id, io).catch((err) =>
       console.error('Donor matching background error:', err.message)
     );
@@ -51,7 +48,6 @@ export const createBloodRequest = async (req, res) => {
   }
 };
 
-// 2. TRACK REQUEST STATUS & ACCEPTED DONORS
 export const trackBloodRequest = async (req, res) => {
   try {
     const bloodRequest = await BloodRequest.findById(req.params.id).populate('requester', 'name mobile');
@@ -68,10 +64,9 @@ export const trackBloodRequest = async (req, res) => {
   }
 };
 
-// 3. HANDLE DONOR CLICKING "YES" OR "NO" IN THEIR EMAIL
 export const handleDonorEmailResponse = async (req, res) => {
   try {
-    const { id } = req.params; // Request ID
+    const { id } = req.params; 
     const { donorId, action } = req.query;
 
     const bloodRequest = await BloodRequest.findById(id);
@@ -94,7 +89,6 @@ export const handleDonorEmailResponse = async (req, res) => {
         return res.status(404).send('<h2>Donor account not found.</h2>');
       }
 
-      // Prevent adding the same donor twice if they click the email link twice
       const alreadyAccepted = bloodRequest.acceptedDonors.some(
         (d) => d.donor.toString() === donorId
       );
@@ -108,7 +102,6 @@ export const handleDonorEmailResponse = async (req, res) => {
         bloodRequest.status = 'Donor Found';
         await bloodRequest.save();
 
-        // Emit real-time update via Socket.io to the requester's tracking screen!
         const io = req.app.get('io');
         if (io) {
           io.to(id.toString()).emit('donorAccepted', bloodRequest);

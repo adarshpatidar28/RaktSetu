@@ -10,7 +10,6 @@ import { protect, adminOnly } from '../middlewares/authMiddleware.js';
 
 const router = express.Router();
 
-// Store image temporarily in RAM before streaming to Cloudinary
 const storage = multer.memoryStorage();
 
 const upload = multer({

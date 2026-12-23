@@ -2,7 +2,6 @@ import PastDonor from '../models/PastDonor.js';
 import User from '../models/User.js';
 import cloudinary from '../config/cloudinary.js';
 
-// Helper: Upload buffer to Cloudinary
 const uploadToCloudinary = (fileBuffer) => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
@@ -16,7 +15,6 @@ const uploadToCloudinary = (fileBuffer) => {
   });
 };
 
-// 1. PUBLIC: Get all Past Donors for Home Page Hall of Fame
 export const getPastDonors = async (req, res) => {
   try {
     const donors = await PastDonor.find().sort({ createdAt: -1 });
@@ -26,7 +24,6 @@ export const getPastDonors = async (req, res) => {
   }
 };
 
-// 2. ADMIN ONLY: Upload Past Donor Photo to Cloudinary
 export const addPastDonor = async (req, res) => {
   try {
     const { donorName, bloodGroup, caption, donationDate } = req.body;
@@ -45,13 +42,12 @@ export const addPastDonor = async (req, res) => {
       });
     }
 
-    // Upload image to Cloudinary
     const uploadResult = await uploadToCloudinary(req.file.buffer);
 
     const newPastDonor = await PastDonor.create({
       donorName,
       bloodGroup,
-      imageUrl: uploadResult.secure_url, // Permanent HTTPS Cloudinary URL
+      imageUrl: uploadResult.secure_url, 
       caption: caption || 'Thank you for saving a life!',
       donationDate: donationDate || Date.now(),
     });
@@ -66,7 +62,6 @@ export const addPastDonor = async (req, res) => {
   }
 };
 
-// 3. ADMIN ONLY: Delete a Past Donor Entry
 export const deletePastDonor = async (req, res) => {
   try {
     const donor = await PastDonor.findByIdAndDelete(req.params.id);
@@ -79,7 +74,6 @@ export const deletePastDonor = async (req, res) => {
   }
 };
 
-// 4. ADMIN ONLY: Record a User's Donation Date (Triggers 120-Day Cooldown)
 export const markDonorCooldown = async (req, res) => {
   try {
     const { emailOrMobile } = req.body;
